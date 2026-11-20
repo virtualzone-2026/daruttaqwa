@@ -89,8 +89,18 @@ export default function Header() {
     { name: "Berita", slug: "berita" },
     { name: "Artikel", slug: "artikel" },
     { name: "Program", slug: "program" },
+<<<<<<< HEAD
     { name: "Pendaftaran Online", slug: "pendaftaran" },
    ];
+=======
+    { name: "Unit KMI", slug: "unit-kmi" },
+    { name: "Unit SMP", slug: "unit-smp" },
+    { name: "Pendaftaran Online", slug: "pendaftaran" },
+    { name: "Video", slug: "video" },
+    { name: "Tokoh & Inspirasi", slug: "tokoh-inspirasi" },
+    { name: "Download", slug: "download" },
+  ];
+>>>>>>> 284711751aaf480cdab55cbd30850efa3243f76c
 
   // =========================================================
   // SUB MENU
