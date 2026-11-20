@@ -38,16 +38,6 @@ export default function Header() {
     if (typeof window === "undefined") return;
 
     try {
-      /*
-       * Sanity Studio umumnya menyimpan token autentikasi
-       * menggunakan key:
-       *
-       * __sanity_auth_token_<projectId>
-       *
-       * Beberapa konfigurasi/versi lama mungkin menggunakan
-       * nama lain, sehingga kita cek keduanya.
-       */
-
       Object.keys(window.localStorage).forEach((key) => {
         if (
           key.startsWith("__sanity_auth_token_") ||
@@ -57,9 +47,6 @@ export default function Header() {
         }
       });
 
-      /*
-       * Bersihkan juga data sesi terkait Sanity jika ada.
-       */
       Object.keys(window.sessionStorage).forEach((key) => {
         const lowerKey = key.toLowerCase();
 
@@ -74,11 +61,6 @@ export default function Header() {
       console.error("Gagal membersihkan sesi Sanity:", error);
     }
 
-    /*
-     * Kembali ke /studio.
-     * Jika sesi benar-benar sudah keluar,
-     * Sanity akan menampilkan halaman login.
-     */
     window.location.href = "/studio";
   };
 
@@ -89,25 +71,13 @@ export default function Header() {
     { name: "Berita", slug: "berita" },
     { name: "Artikel", slug: "artikel" },
     { name: "Program", slug: "program" },
-<<<<<<< HEAD
     { name: "Pendaftaran Online", slug: "pendaftaran" },
-   ];
-=======
-    { name: "Unit KMI", slug: "unit-kmi" },
-    { name: "Unit SMP", slug: "unit-smp" },
-    { name: "Pendaftaran Online", slug: "pendaftaran" },
-    { name: "Video", slug: "video" },
-    { name: "Tokoh & Inspirasi", slug: "tokoh-inspirasi" },
-    { name: "Download", slug: "download" },
   ];
->>>>>>> 284711751aaf480cdab55cbd30850efa3243f76c
 
   // =========================================================
-  // SUB MENU
+  // SUB MENU (kosong karena semua item dihapus)
   // =========================================================
-  const subMenus = [
-    
-  ];
+  const subMenus: { name: string; slug: string }[] = [];
 
   return (
     <header
@@ -118,9 +88,6 @@ export default function Header() {
         zIndex: 1000,
       }}
     >
-      {/* =====================================================
-          GLOBAL STYLE HEADER
-      ===================================================== */}
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -141,7 +108,6 @@ export default function Header() {
               color: #1e2f65 !important;
             }
 
-            /* Hilangkan scrollbar tapi tetap bisa scroll */
             .no-scrollbar::-webkit-scrollbar {
               display: none;
             }
@@ -172,12 +138,10 @@ export default function Header() {
                 transform: scale(0.9);
                 box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
               }
-
               70% {
                 transform: scale(1.1);
                 box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
               }
-
               100% {
                 transform: scale(0.9);
                 box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
@@ -228,9 +192,7 @@ export default function Header() {
         }}
       />
 
-      {/* =====================================================
-          LAPIS 1: TOPBAR
-      ===================================================== */}
+      {/* LAPIS 1: TOPBAR */}
       <div
         className="top-bar"
         style={{
@@ -250,16 +212,7 @@ export default function Header() {
             padding: "0 15px",
           }}
         >
-          {/* =================================================
-              MENU HAMBURGER
-          ================================================= */}
-          <div
-            style={{
-              flex: 1,
-              display: "flex",
-              alignItems: "center",
-            }}
-          >
+          <div style={{ flex: 1, display: "flex", alignItems: "center" }}>
             <button
               type="button"
               onClick={() => setIsMenuOpen(true)}
@@ -277,48 +230,15 @@ export default function Header() {
                 background: "transparent",
               }}
             >
-              <span
-                style={{
-                  display: "block",
-                  width: "100%",
-                  height: "3px",
-                  backgroundColor: "var(--dt-blue)",
-                  borderRadius: "2px",
-                }}
-              />
-
-              <span
-                style={{
-                  display: "block",
-                  width: "100%",
-                  height: "3px",
-                  backgroundColor: "var(--dt-blue)",
-                  borderRadius: "2px",
-                }}
-              />
-
-              <span
-                style={{
-                  display: "block",
-                  width: "100%",
-                  height: "3px",
-                  backgroundColor: "var(--dt-blue)",
-                  borderRadius: "2px",
-                }}
-              />
+              <span style={{ display: "block", width: "100%", height: "3px", backgroundColor: "var(--dt-blue)", borderRadius: "2px" }} />
+              <span style={{ display: "block", width: "100%", height: "3px", backgroundColor: "var(--dt-blue)", borderRadius: "2px" }} />
+              <span style={{ display: "block", width: "100%", height: "3px", backgroundColor: "var(--dt-blue)", borderRadius: "2px" }} />
             </button>
           </div>
 
-          {/* =================================================
-              SEARCH
-          ================================================= */}
           <div
             className="top-center-search"
-            style={{
-              flex: 2,
-              display: "flex",
-              justifyContent: "center",
-            }}
+            style={{ flex: 2, display: "flex", justifyContent: "center" }}
           >
             <form
               onSubmit={handleSearch}
@@ -348,7 +268,6 @@ export default function Header() {
                   backgroundColor: "transparent",
                 }}
               />
-
               <button
                 type="submit"
                 aria-label="Cari"
@@ -365,44 +284,18 @@ export default function Header() {
                   justifyContent: "center",
                 }}
               >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="white"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="11" cy="11" r="8" />
-                  <line
-                    x1="21"
-                    y1="21"
-                    x2="16.65"
-                    y2="16.65"
-                  />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
                 </svg>
               </button>
             </form>
           </div>
 
-          {/* =================================================
-              DONASI + LOGIN / LOGOUT
-          ================================================= */}
           <div
             className="top-right-group"
-            style={{
-              flex: 1,
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-              justifyContent: "flex-end",
-            }}
+            style={{ flex: 1, display: "flex", alignItems: "center", gap: "10px", justifyContent: "flex-end" }}
           >
-            {/* ===============================================
-                DONASI
-            =============================================== */}
             <a
               href="https://mukhlasin.or.id"
               style={{
@@ -422,9 +315,6 @@ export default function Header() {
               DONASI
             </a>
 
-            {/* ===============================================
-                LOGIN / LOGOUT SANITY
-            =============================================== */}
             {isStudioPage ? (
               <button
                 type="button"
@@ -472,87 +362,26 @@ export default function Header() {
         </div>
       </div>
 
-      {/* =====================================================
-          LAPIS 2: LOGO SECTION
-      ===================================================== */}
-      <div
-        className="logo-section"
-        style={{
-          backgroundColor: "#fff",
-          padding: "15px 0",
-        }}
-      >
-        <div
-          className="container"
-          style={{
-            maxWidth: "1200px",
-            margin: "0 auto",
-            padding: "0 15px",
-          }}
-        >
-          <Link
-            href="/"
-            style={{
-              textDecoration: "none",
-              display: "flex",
-              alignItems: "center",
-              gap: "15px",
-            }}
-          >
+      {/* LAPIS 2: LOGO SECTION */}
+      <div className="logo-section" style={{ backgroundColor: "#fff", padding: "15px 0" }}>
+        <div className="container" style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 15px" }}>
+          <Link href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "15px" }}>
             <Image
               src="/logo.png"
               alt="Darut Taqwa Logo"
               width={70}
               height={70}
               priority
-              style={{
-                objectFit: "contain",
-              }}
+              style={{ objectFit: "contain" }}
             />
-
             <div className="logo-text-box">
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                }}
-              >
-                <h1
-                  style={{
-                    color: "#1e2f65",
-                    margin: 0,
-                    fontSize: "32px",
-                    fontWeight: 900,
-                    fontStyle: "italic",
-                    letterSpacing: "-1px",
-                    lineHeight: 1,
-                  }}
-                >
-                  DARUT{" "}
-                  <span
-                    style={{
-                      color: "#1a9c69",
-                    }}
-                  >
-                    TAQWA
-                  </span>
+              <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap" }}>
+                <h1 style={{ color: "#1e2f65", margin: 0, fontSize: "32px", fontWeight: 900, fontStyle: "italic", letterSpacing: "-1px", lineHeight: 1 }}>
+                  DARUT <span style={{ color: "#1a9c69" }}>TAQWA</span>
                 </h1>
-
-                <span className="btn-banyumas">
-                  BANYUMAS
-                </span>
+                <span className="btn-banyumas">BANYUMAS</span>
               </div>
-
-              <p
-                style={{
-                  fontSize: "13px",
-                  color: "#666",
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  margin: "5px 0 0 0",
-                }}
-              >
+              <p style={{ fontSize: "13px", color: "#666", fontWeight: 700, textTransform: "uppercase", margin: "5px 0 0 0" }}>
                 Generasi Taqwa Yang Mendunia
               </p>
             </div>
@@ -560,66 +389,16 @@ export default function Header() {
         </div>
       </div>
 
-      {/* =====================================================
-          LAPIS 3 & 4: STICKY NAVIGATION
-      ===================================================== */}
-      <div
-        className="sticky-nav-wrapper"
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 1000,
-          boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
-        }}
-      >
-        {/* ===================================================
-            NAVIGASI UTAMA
-        =================================================== */}
-        <nav
-          className="main-nav"
-          style={{
-            backgroundColor: "var(--dt-blue)",
-            borderBottom: "3px solid var(--dt-gold)",
-          }}
-        >
-          <div
-            className="container"
-            style={{
-              maxWidth: "1200px",
-              margin: "0 auto",
-            }}
-          >
-            <ul
-              className="nav-menu-list no-scrollbar"
-              style={{
-                display: "flex",
-                listStyle: "none",
-                padding: 0,
-                margin: 0,
-                overflowX: "auto",
-              }}
-            >
-              <li
-                style={{
-                  backgroundColor: "var(--dt-gold)",
-                }}
-              >
-                <Link
-                  href="/"
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    height: "48px",
-                    padding: "0 25px",
-                    color: "#1e2f65",
-                    fontWeight: 900,
-                    textDecoration: "none",
-                  }}
-                >
+      {/* LAPIS 3 & 4: STICKY NAVIGATION */}
+      <div className="sticky-nav-wrapper" style={{ position: "sticky", top: 0, zIndex: 1000, boxShadow: "0 4px 10px rgba(0,0,0,0.1)" }}>
+        <nav className="main-nav" style={{ backgroundColor: "var(--dt-blue)", borderBottom: "3px solid var(--dt-gold)" }}>
+          <div className="container" style={{ maxWidth: "1200px", margin: "0 auto" }}>
+            <ul className="nav-menu-list no-scrollbar" style={{ display: "flex", listStyle: "none", padding: 0, margin: 0, overflowX: "auto" }}>
+              <li style={{ backgroundColor: "var(--dt-gold)" }}>
+                <Link href="/" style={{ display: "flex", alignItems: "center", height: "48px", padding: "0 25px", color: "#1e2f65", fontWeight: 900, textDecoration: "none" }}>
                   HOME
                 </Link>
               </li>
-
               {categoryMenus.map((menu) => (
                 <li key={menu.slug}>
                   <Link
@@ -644,62 +423,16 @@ export default function Header() {
           </div>
         </nav>
 
-        {/* ===================================================
-            SUB NAVIGATION
-        =================================================== */}
-        <nav
-          className="secondary-nav"
-          style={{
-            backgroundColor: "#ffffff",
-            borderBottom: "1px solid #eee",
-          }}
-        >
-          <div
-            className="container"
-            style={{
-              maxWidth: "1200px",
-              margin: "0 auto",
-            }}
-          >
-            <ul
-              className="sub-nav-list no-scrollbar"
-              style={{
-                display: "flex",
-                listStyle: "none",
-                padding: 0,
-                margin: 0,
-                overflowX: "auto",
-              }}
-            >
+        <nav className="secondary-nav" style={{ backgroundColor: "#ffffff", borderBottom: "1px solid #eee" }}>
+          <div className="container" style={{ maxWidth: "1200px", margin: "0 auto" }}>
+            <ul className="sub-nav-list no-scrollbar" style={{ display: "flex", listStyle: "none", padding: 0, margin: 0, overflowX: "auto" }}>
               {subMenus.map((menu, index) => (
-                <li
-                  key={menu.slug}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <Link
-                    href={`/${menu.slug}`}
-                    className="sub-nav-link"
-                  >
-                    {menu.slug === "kajian-hari-ini" && (
-                      <span className="signal-indicator" />
-                    )}
-
+                <li key={menu.slug} style={{ display: "flex", alignItems: "center" }}>
+                  <Link href={`/${menu.slug}`} className="sub-nav-link">
+                    {menu.slug === "kajian-hari-ini" && <span className="signal-indicator" />}
                     {menu.name.toUpperCase()}
                   </Link>
-
-                  {index < subMenus.length - 1 && (
-                    <span
-                      style={{
-                        color: "#ddd",
-                        fontSize: "12px",
-                      }}
-                    >
-                      |
-                    </span>
-                  )}
+                  {index < subMenus.length - 1 && <span style={{ color: "#ddd", fontSize: "12px" }}>|</span>}
                 </li>
               ))}
             </ul>
@@ -707,9 +440,7 @@ export default function Header() {
         </nav>
       </div>
 
-      {/* =====================================================
-          DRAWER MENU MOBILE
-      ===================================================== */}
+      {/* DRAWER MENU MOBILE */}
       <div
         className="mobile-drawer"
         style={{
@@ -727,72 +458,28 @@ export default function Header() {
           overflowY: "auto",
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: "30px",
-          }}
-        >
-          <h3
-            style={{
-              color: "var(--dt-blue)",
-              fontSize: "20px",
-              fontWeight: 900,
-              borderBottom: "3px solid var(--dt-gold)",
-              margin: 0,
-            }}
-          >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "30px" }}>
+          <h3 style={{ color: "var(--dt-blue)", fontSize: "20px", fontWeight: 900, borderBottom: "3px solid var(--dt-gold)", margin: 0 }}>
             MENU UTAMA
           </h3>
-
           <button
             type="button"
             onClick={() => setIsMenuOpen(false)}
             aria-label="Tutup menu"
-            style={{
-              background: "none",
-              border: "none",
-              fontSize: "24px",
-              cursor: "pointer",
-              color: "#999",
-            }}
+            style={{ background: "none", border: "none", fontSize: "24px", cursor: "pointer", color: "#999" }}
           >
             ×
           </button>
         </div>
-
-        <ul
-          style={{
-            listStyle: "none",
-            padding: 0,
-            margin: 0,
-          }}
-        >
+        <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
           {subMenus.map((menu) => (
-            <li
-              key={menu.slug}
-              style={{
-                marginBottom: "18px",
-              }}
-            >
+            <li key={menu.slug} style={{ marginBottom: "18px" }}>
               <Link
                 href={`/${menu.slug}`}
                 onClick={() => setIsMenuOpen(false)}
-                style={{
-                  textDecoration: "none",
-                  color: "#333",
-                  fontWeight: 700,
-                  fontSize: "15px",
-                  display: "flex",
-                  alignItems: "center",
-                }}
+                style={{ textDecoration: "none", color: "#333", fontWeight: 700, fontSize: "15px", display: "flex", alignItems: "center" }}
               >
-                {menu.slug === "kajian-hari-ini" && (
-                  <span className="signal-indicator" />
-                )}
-
+                {menu.slug === "kajian-hari-ini" && <span className="signal-indicator" />}
                 {menu.name}
               </Link>
             </li>
@@ -800,9 +487,6 @@ export default function Header() {
         </ul>
       </div>
 
-      {/* =====================================================
-          OVERLAY DRAWER
-      ===================================================== */}
       {isMenuOpen && (
         <div
           onClick={() => setIsMenuOpen(false)}
