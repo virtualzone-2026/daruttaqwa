@@ -12,11 +12,13 @@ export default function FormDaftar() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (loading) return;
+    const form = e.currentTarget;
     setLoading(true);
     setStatus({ type: null, msg: "" });
 
     try {
-      const formData = new FormData(e.currentTarget);
+      const formData = new FormData(form);
 
       const result = await kirimPendaftaran(formData);
 
@@ -27,7 +29,7 @@ export default function FormDaftar() {
 
       if (result.success) {
         setStatus({ type: "success", msg: result.message || "Berhasil dikirim!" });
-        (e.target as HTMLFormElement).reset();
+        form.reset();
       } else {
         setStatus({ type: "error", msg: result.message || "Gagal mengirim" });
       }
@@ -53,28 +55,28 @@ export default function FormDaftar() {
       <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
         
         <div>
-          <label style={labelStyle}>Nama Lengkap Santri</label>
-          <input name="namaSantri" required placeholder="Masukkan nama lengkap" style={inputStyle} />
+          <label htmlFor="namaSantri" style={labelStyle}>Nama Lengkap Santri</label>
+          <input id="namaSantri" name="namaSantri" maxLength={120} required placeholder="Masukkan nama lengkap" style={inputStyle} />
         </div>
 
         <div>
-          <label style={labelStyle}>Tanggal Lahir</label>
-          <input name="tanggalLahir" type="date" required style={inputStyle} />
+          <label htmlFor="tanggalLahir" style={labelStyle}>Tanggal Lahir</label>
+          <input id="tanggalLahir" name="tanggalLahir" type="date" required style={inputStyle} />
         </div>
 
         <div>
-          <label style={labelStyle}>Nama Wali Santri</label>
-          <input name="namaWali" required placeholder="Nama ayah / ibu / wali" style={inputStyle} />
+          <label htmlFor="namaWali" style={labelStyle}>Nama Wali Santri</label>
+          <input id="namaWali" name="namaWali" maxLength={120} required placeholder="Nama ayah / ibu / wali" style={inputStyle} />
         </div>
 
         <div>
-          <label style={labelStyle}>Nomor WhatsApp</label>
-          <input name="whatsapp" type="tel" required placeholder="Contoh: 08123456789" style={inputStyle} />
+          <label htmlFor="whatsapp" style={labelStyle}>Nomor WhatsApp</label>
+          <input id="whatsapp" name="whatsapp" type="tel" required placeholder="Contoh: 08123456789" style={inputStyle} />
         </div>
 
         <div>
-          <label style={labelStyle}>Alamat Lengkap</label>
-          <textarea name="alamat" rows={4} required placeholder="Dusun, RT/RW, Desa..." style={inputStyle} />
+          <label htmlFor="alamat" style={labelStyle}>Alamat Lengkap</label>
+          <textarea id="alamat" name="alamat" maxLength={1000} rows={4} required placeholder="Dusun, RT/RW, Desa..." style={inputStyle} />
         </div>
 
         <button
@@ -94,7 +96,7 @@ export default function FormDaftar() {
         </button>
 
         {status.msg && (
-          <p
+          <p role={status.type === "error" ? "alert" : "status"}
             style={{
               textAlign: "center",
               padding: "10px",

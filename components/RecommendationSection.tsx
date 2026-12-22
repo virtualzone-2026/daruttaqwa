@@ -1,3 +1,4 @@
+import { getYoutubeThumb } from "@/lib/content";
 // components/RecommendationSection.tsx
 import React from 'react';
 import Link from 'next/link';
@@ -9,13 +10,6 @@ interface RecommendationSectionProps {
 }
 
 // Helper untuk deteksi Thumbnail YouTube (Konsistensi Global)
-function getYoutubeThumb(url: string) {
-  if (!url) return null;
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-  const match = url.match(regExp);
-  const id = (match && match[2].length === 11) ? match[2] : null;
-  return id ? `https://img.youtube.com/vi/${id}/mqdefault.jpg` : null;
-}
 
 export default function RecommendationSection({ posts = [] }: RecommendationSectionProps) {
   // Mengambil 8 data secara acak dari data yang sudah ada di server
@@ -76,7 +70,7 @@ export default function RecommendationSection({ posts = [] }: RecommendationSect
 
               {/* Meta Data */}
               <p className="rec-meta">
-                {item.publishedAt ? formatDistance(new Date(item.publishedAt), new Date(), { addSuffix: true, locale: id }) : 'Baru saja'}
+                {item.publishedAt && Number.isFinite(Date.parse(item.publishedAt)) ? formatDistance(new Date(item.publishedAt), new Date(), { addSuffix: true, locale: id }) : 'Tanggal tidak tersedia'}
               </p>
             </Link>
           );
@@ -112,7 +106,7 @@ export default function RecommendationSection({ posts = [] }: RecommendationSect
           transition: transform 0.5s ease;
         }
         .rec-title {
-          fontSize: 15px;
+          font-size: 15px;
           font-weight: 700;
           line-height: 1.4;
           margin: 0 0 8px 0;

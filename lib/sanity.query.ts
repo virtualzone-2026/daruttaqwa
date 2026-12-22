@@ -92,36 +92,22 @@ export async function getNewsPosts() {
 // ======================================
 // 3. GET VIDEO POSTS
 // ======================================
-export async function getVideoPosts() {
+export async function getVideoPosts(limit = 6) {
 
   return client.fetch(
     groq`
       *[
         _type == "post" &&
-        defined(youtubeUrl)
+        defined(youtubeUrl) && youtubeUrl != "" && defined(slug.current)
       ]
-      | order(publishedAt desc)[0...6] {
-
-        _id,
-
-        title,
-
-        "slug": slug.current,
-
-        youtubeUrl,
-
-        publishedAt,
-
-        views,
-
+      | order(publishedAt desc)[0...$limit] {
+        _id, title, "slug": slug.current, youtubeUrl, publishedAt, views,
         "image": mainImage.asset->url,
-
         "category": category->title,
-
         "categorySlug": category->slug.current
       }
     `,
-    {},
+    { limit },
     revalidateConfig
   );
 }
@@ -130,7 +116,8 @@ export async function getVideoPosts() {
 // 4. GET SINGLE POST
 // ======================================
 export async function getSinglePost(
-  slug: string
+  slug: string,
+  categorySlug: string
 ) {
 
   if (!slug) return null;
@@ -139,7 +126,8 @@ export async function getSinglePost(
     groq`
       *[
         _type == "post" &&
-        slug.current == $slug
+        slug.current == $slug &&
+        coalesce(category->slug.current, "berita") == $categorySlug
       ][0] {
 
         _id,
@@ -184,7 +172,7 @@ export async function getSinglePost(
         "attachmentDescription": attachment.description
       }
     `,
-    { slug },
+    { slug, categorySlug },
     revalidateConfig
   );
 }
@@ -459,4 +447,19 @@ export async function getRelatedPosts(
     },
     revalidateConfig
   );
+}
+
+/** Search parameters are passed separately to GROQ, never interpolated into the query. */
+export async function searchPosts(search: string) {
+  const query = search.trim().slice(0, 100);
+  if (!query) return [];
+  return client.fetch(groq`
+    *[_type == "post" && defined(slug.current) &&
+      (title match $term || excerpt match $term || pt::text(body) match $term)]
+    | order(publishedAt desc)[0...50] {
+      _id, title, "slug": slug.current, youtubeUrl, publishedAt,
+      "image": mainImage.asset->url, "category": category->title,
+      "categorySlug": category->slug.current
+    }
+  `, { term: query }, revalidateConfig);
 }

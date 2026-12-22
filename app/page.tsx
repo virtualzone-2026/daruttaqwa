@@ -22,6 +22,7 @@ import VideoSection from "@/components/VideoSection";
 // FORCE DYNAMIC
 // ======================================
 export const dynamic = "force-dynamic";
+export const metadata = { alternates: { canonical: "/" } };
 
 // ======================================
 // PAGE
@@ -29,22 +30,13 @@ export const dynamic = "force-dynamic";
 export default async function Home({
   searchParams,
 }: {
-  searchParams?: {
-    [key: string]: string | string[] | undefined;
-  };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
 
   // ======================================
   // FETCH DATA PARALEL
   // ======================================
-  const [
-    khutbahData,
-    videoData,
-    newsData,
-    popularData,
-    unitData,
-    allPosts,
-  ] = await Promise.all([
+  const results = await Promise.allSettled([
     getKhutbahPosts(),
     getVideoPosts(),
     getNewsPosts(),
@@ -52,11 +44,25 @@ export default async function Home({
     getUnits(),
     getAllPosts(),
   ]);
+  const hasLoadError = results.some((result) => result.status === "rejected");
+  const [
+    khutbahData,
+    videoData,
+    newsData,
+    popularData,
+    unitData,
+    allPosts,
+  ] = results.map((result) => {
+    if (result.status === "fulfilled") return result.value;
+    console.error("Gagal memuat konten beranda:", result.reason);
+    return [];
+  });
 
   return (
     <div className="home-wrapper">
 
       <div className="container">
+        {hasLoadError && <p role="alert" style={{ padding: "16px", color: "#92400e", background: "#fffbeb" }}>Sebagian konten belum dapat dimuat. Silakan coba lagi nanti.</p>}
 
         {/* ================================= */}
         {/* TOP NEWS */}
@@ -75,9 +81,9 @@ export default async function Home({
         <div className="main-grid">
 
           {/* MAIN */}
-          <main className="main-content">
+          <div className="main-content">
             <Headline posts={newsData || []} />
-          </main>
+          </div>
 
           {/* SIDEBAR */}
           <aside className="hide-on-mobile">

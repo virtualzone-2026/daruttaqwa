@@ -1,5 +1,12 @@
+import { getYoutubeThumb, getPostHref } from "@/lib/content";
 import { getPostsByCategory } from "@/lib/sanity.query";
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export async function generateMetadata({ params }: { params: Promise<{ category: string }> }): Promise<Metadata> {
+  const { category } = await params;
+  return { title: `${category.replace(/-/g, " ")} - Darut Taqwa Banyumas`, alternates: { canonical: `/${encodeURIComponent(category)}` } };
+}
 import Image from "next/image";
 
 /**
@@ -21,7 +28,7 @@ export default async function CategoryPage({
   const categoryTitle = category.replace(/-/g, ' ').toUpperCase();
 
   return (
-    <main className="container" style={{ maxWidth: '1100px', margin: '0 auto', padding: '40px 15px', fontFamily: 'Arial, sans-serif' }}>
+    <main className="container category-page" style={{ maxWidth: '1100px', margin: '0 auto', padding: '40px 15px', fontFamily: 'Arial, sans-serif' }}>
       
       {/* Header Kategori: Gaya khas portal berita dengan border biru tebal */}
       <div style={{ borderBottom: '3px solid #004a8e', marginBottom: '40px', paddingBottom: '10px' }}>
@@ -44,7 +51,7 @@ export default async function CategoryPage({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '35px' }}>
           {posts.map((post: any) => {
             // Pastikan URL tujuan mengikuti folder kategori dinamis
-            const postLink = `/${category}/${post.slug}`;
+            const postLink = getPostHref(post);
 
             return (
               <Link 
@@ -61,7 +68,7 @@ export default async function CategoryPage({
                 }}
               >
                 {/* Thumbnail Gambar dengan Next/Image agar teroptimasi */}
-                <div style={{ 
+                <div className="category-thumbnail" style={{
                   width: '280px', 
                   height: '160px', 
                   flexShrink: 0, 
@@ -71,7 +78,7 @@ export default async function CategoryPage({
                   backgroundColor: '#eee'
                 }}>
                   <Image 
-                    src={post.image || "https://via.placeholder.com/280x160?text=No+Image"} 
+                    src={post.image || getYoutubeThumb(post.youtubeUrl) || "/images/placeholder.jpg"}
                     alt={post.title} 
                     fill
                     style={{ objectFit: 'cover' }}

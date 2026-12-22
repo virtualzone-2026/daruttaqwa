@@ -28,7 +28,8 @@ export default function Header() {
 
     if (!query) return;
 
-    router.push(`/search?q=${encodeURIComponent(query)}`);
+    setIsMenuOpen(false);
+    router.push(`/search?q=${encodeURIComponent(query.slice(0, 100))}`);
   };
 
   // =========================================================
@@ -257,6 +258,7 @@ export default function Header() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                maxLength={100}
                 placeholder="Cari berita atau program..."
                 aria-label="Cari berita atau program"
                 style={{
@@ -447,6 +449,7 @@ export default function Header() {
           position: "fixed",
           top: 0,
           left: isMenuOpen ? 0 : "-100%",
+          visibility: isMenuOpen ? "visible" : "hidden",
           width: "300px",
           maxWidth: "85vw",
           height: "100vh",
@@ -471,8 +474,12 @@ export default function Header() {
             ×
           </button>
         </div>
+        <form onSubmit={handleSearch} style={{ display: "flex", gap: 6, marginBottom: 24 }}>
+          <input type="search" aria-label="Cari berita atau program" maxLength={100} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Cari konten..." style={{ minWidth: 0, flex: 1, border: "1px solid #ddd", borderRadius: 6, padding: 8 }} />
+          <button type="submit" style={{ background: "#1e2f65", color: "white", border: 0, borderRadius: 6, padding: 8 }}>Cari</button>
+        </form>
         <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-          {subMenus.map((menu) => (
+          {[{ name: "Beranda", slug: "" }, ...categoryMenus, { name: "Video", slug: "video" }, ...subMenus].map((menu) => (
             <li key={menu.slug} style={{ marginBottom: "18px" }}>
               <Link
                 href={`/${menu.slug}`}

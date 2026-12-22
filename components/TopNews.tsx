@@ -1,3 +1,4 @@
+import { getYoutubeThumb } from "@/lib/content";
 // components/TopNews.tsx
 import React from 'react';
 import Link from 'next/link';
@@ -8,13 +9,6 @@ interface TopNewsProps {
 }
 
 // 2. Helper untuk Thumbnail YouTube (Konsistensi dengan VideoSection)
-function getYoutubeThumb(url: string) {
-  if (!url) return null;
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-  const match = url.match(regExp);
-  const id = (match && match[2].length === 11) ? match[2] : null;
-  return id ? `https://img.youtube.com/vi/${id}/mqdefault.jpg` : null;
-}
 
 export default function TopNews({ posts = [] }: TopNewsProps) {
   // 3. Mengambil berita urutan ke 0-5 (atau sesuaikan slice jika ingin menghindari duplikat Headline)
@@ -30,7 +24,7 @@ export default function TopNews({ posts = [] }: TopNewsProps) {
     }}>
       {topBarNews.map((item: any) => {
         // Logika Thumbnail: Gambar Manual > YouTube Thumb > Placeholder
-        const displayImage = item.image || getYoutubeThumb(item.youtubeUrl) || "https://via.placeholder.com/240x135?text=No+Image";
+        const displayImage = item.image || getYoutubeThumb(item.youtubeUrl) || "/images/placeholder.jpg";
 
         return (
           <Link 

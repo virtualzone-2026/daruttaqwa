@@ -239,7 +239,7 @@ export default function BlogSidebar({
               .map((post: any, i: number) => (
                 <Link
                   key={i}
-                  href={`/${post.category}/${post.slug}`}
+                  href={`/${post.categorySlug || "berita"}/${post.slug}`}
                   style={{
                     display: "flex",
                     gap: "12px",

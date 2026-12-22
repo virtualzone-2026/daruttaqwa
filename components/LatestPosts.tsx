@@ -1,3 +1,4 @@
+import { getYoutubeThumb, parsePage } from "@/lib/content";
 // components/LatestPosts.tsx
 import { client } from "@/lib/sanity.client";
 import { groq } from "next-sanity";
@@ -6,13 +7,6 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, Eye, CalendarDays, ArrowRight } from "lucide-react";
 
 // Helper untuk deteksi Thumbnail YouTube (Konsistensi Global)
-function getYoutubeThumb(url: string) {
-  if (!url) return null;
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-  const match = url.match(regExp);
-  const id = (match && match[2].length === 11) ? match[2] : null;
-  return id ? `https://img.youtube.com/vi/${id}/mqdefault.jpg` : null;
-}
 
 async function getPaginatedPosts(page: number) {
   const limit = 5;
@@ -20,7 +14,7 @@ async function getPaginatedPosts(page: number) {
   const end = start + limit;
 
   // QUERY TERBARU: Mendukung Reference Category & YouTube URL
-  const query = groq`*[_type == "post"] | order(publishedAt desc) [$start...$end] {
+  const query = groq`*[_type == "post" && defined(slug.current)] | order(publishedAt desc) [$start...$end] {
     _id,
     title,
     "slug": slug.current,
@@ -41,9 +35,15 @@ export default async function LatestPosts({
   searchParams: any 
 }) {
   const sParams = await searchParams;
-  const currentPage = Number(sParams?.page) || 1;
+  const currentPage = parsePage(sParams?.page);
   
-  const allFetchedPosts = await getPaginatedPosts(currentPage);
+  let allFetchedPosts;
+  try {
+    allFetchedPosts = await getPaginatedPosts(currentPage);
+  } catch (error) {
+    console.error("Gagal mengambil postingan terbaru:", error);
+    return <p role="alert">Postingan terbaru belum dapat dimuat. Silakan coba lagi nanti.</p>;
+  }
   const posts = allFetchedPosts.slice(0, 5);
   const hasNextPage = allFetchedPosts.length > 5;
 
