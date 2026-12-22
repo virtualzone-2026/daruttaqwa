@@ -62,7 +62,7 @@ const UnitNews = () => {
     const regularPosts = posts.slice(1);
 
     return (
-      <div style={{ flex: 1, minWidth: '320px' }}>
+      <div style={{ flex: 1, minWidth: 'min(100%, 320px)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '25px', borderBottom: '2px solid #f1f5f9', paddingBottom: '12px' }}>
           <div style={{ width: '5px', height: '28px', backgroundColor: color, borderRadius: '10px' }}></div>
           <h3 style={{ fontSize: '24px', fontWeight: '900', margin: 0, color: '#1e2f65', textTransform: 'uppercase' }}>{title}</h3>
@@ -71,7 +71,7 @@ const UnitNews = () => {
         {featuredPost && (
           <div style={{ marginBottom: '25px' }}>
             <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9', borderRadius: '16px', overflow: 'hidden', marginBottom: '18px', backgroundColor: '#f8fafc' }}>
-              {featuredPost.mainImage && (
+              {featuredPost.mainImage?.asset && (
                 <Image 
                   src={urlFor(featuredPost.mainImage).url()} 
                   alt={featuredPost.title} 
@@ -99,7 +99,7 @@ const UnitNews = () => {
               style={{ display: 'flex', gap: '15px', textDecoration: 'none', alignItems: 'center', paddingBottom: '20px', borderBottom: '1px solid #f1f5f9' }}
             >
               <div style={{ flexShrink: 0, position: 'relative', width: '100px', height: '70px', borderRadius: '10px', overflow: 'hidden' }}>
-                {post.mainImage && (
+                {post.mainImage?.asset && (
                   <Image src={urlFor(post.mainImage).width(200).url()} alt={post.title} fill style={{ objectFit: 'cover' }} />
                 )}
               </div>

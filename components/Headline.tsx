@@ -1,3 +1,4 @@
+import { getYoutubeThumb } from "@/lib/content";
 import React from 'react';
 import Link from 'next/link';
 
@@ -5,13 +6,6 @@ interface HeadlineProps {
   posts: any[];
 }
 
-function getYoutubeThumb(url: string) {
-  if (!url) return null;
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-  const match = url.match(regExp);
-  const id = (match && match[2].length === 11) ? match[2] : null;
-  return id ? `https://img.youtube.com/vi/${id}/maxresdefault.jpg` : null;
-}
 
 export default function Headline({ posts = [] }: HeadlineProps) {
   const mainNews = posts[0];
@@ -23,7 +17,7 @@ export default function Headline({ posts = [] }: HeadlineProps) {
     </div>
   );
 
-  const mainDisplayImage = mainNews.image || getYoutubeThumb(mainNews.youtubeUrl) || "https://via.placeholder.com/900/500?text=Darut+Taqwa";
+  const mainDisplayImage = mainNews.image || getYoutubeThumb(mainNews.youtubeUrl) || "/images/placeholder.jpg";
 
   return (
     <section className="headline-section" style={{ 
@@ -104,7 +98,7 @@ export default function Headline({ posts = [] }: HeadlineProps) {
               gap: '20px' 
             }}>
               {relatedNews.map((related: any) => {
-                const relatedThumb = related.image || getYoutubeThumb(related.youtubeUrl);
+                const relatedThumb = related.image || getYoutubeThumb(related.youtubeUrl) || "/images/placeholder.jpg";
                 return (
                   <Link 
                     key={related._id} 

@@ -1,3 +1,4 @@
+import { getYoutubeID, getYoutubeThumb, getPostHref } from "@/lib/content";
 // app/[category]/[slug]/page.tsx
 
 import {
@@ -7,7 +8,7 @@ import {
 } from "@/lib/sanity.query";
 
 import { PortableText } from "@portabletext/react";
-import urlBuilder from "@sanity/image-url";
+import { createImageUrlBuilder } from "@sanity/image-url";
 import { client } from "@/lib/sanity.client";
 
 import Link from "next/link";
@@ -27,7 +28,7 @@ import {
 // ======================================
 // SANITY IMAGE BUILDER
 // ======================================
-const builder = urlBuilder(client);
+const builder = createImageUrlBuilder(client);
 
 function urlFor(source: any) {
   return builder.image(source);
@@ -36,19 +37,6 @@ function urlFor(source: any) {
 // ======================================
 // YOUTUBE ID HELPER
 // ======================================
-function getYoutubeID(url: string) {
-  if (!url) return null;
-
-  const regExp =
-    /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-
-  const match = url.match(regExp);
-
-  return match && match[2].length === 11
-    ? match[2]
-    : null;
-}
-
 // ======================================
 // READING TIME
 // ======================================
@@ -64,7 +52,8 @@ function getReadingTime(body: any[]) {
     )
     .join(" ");
 
-  const words = text.trim().split(/\s+/).length;
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  if (!words) return 0;
 
   const wordsPerMinute = 200;
 
@@ -86,9 +75,9 @@ export async function generateMetadata({
   }>;
 }): Promise<Metadata> {
 
-  const { slug } = await params;
+  const { category, slug } = await params;
 
-  const post = await getSinglePost(slug);
+  const post = await getSinglePost(slug, category);
 
   if (!post) {
     return {
@@ -103,7 +92,7 @@ export async function generateMetadata({
   const ogImage =
     post.image ||
     (videoId
-      ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
+      ? getYoutubeThumb(post.youtubeUrl)
       : "/logo.png");
 
   return {
@@ -113,7 +102,9 @@ export async function generateMetadata({
       post.excerpt ||
       `Baca artikel lengkap tentang ${post.title} di website resmi Darut Taqwa Banyumas.`,
 
+    alternates: { canonical: getPostHref(post) },
     openGraph: {
+      url: getPostHref(post),
       title: post.title,
       description: post.excerpt,
       images: [ogImage],
@@ -133,7 +124,7 @@ const ptComponents = {
     // ==================================
     image: ({ value }: any) => {
 
-      if (!value?.asset?._ref) return null;
+      if (!value?.asset?._ref && !value?.asset?.url) return null;
 
       return (
         <div
@@ -159,12 +150,7 @@ const ptComponents = {
             }}
           >
             <img
-              src={urlFor(value)
-                .width(1200)
-                .height(675)
-                .fit("crop")
-                .auto("format")
-                .url()}
+              src={value.asset.url || urlFor(value).width(1200).auto("format").url()}
               alt={
                 value.alt ||
                 "Gambar Artikel"
@@ -345,7 +331,7 @@ export default async function PostDetail({
     post,
     popularPosts,
   ] = await Promise.all([
-    getSinglePost(slug),
+    getSinglePost(slug, category),
     getPopularPosts(),
   ]);
 
@@ -361,7 +347,7 @@ export default async function PostDetail({
   // ====================================
   const relatedPosts =
     await getRelatedPosts(
-      post.categorySlug,
+      post.categorySlug || category,
       slug
     );
 
@@ -375,7 +361,7 @@ export default async function PostDetail({
   // ====================================
   // SHARE URL
   // ====================================
-  const shareUrl = `https://daruttaqwabanyumas.com/${category}/${slug}`;
+  const shareUrl = `https://daruttaqwabanyumas.com${getPostHref(post)}`;
 
   // ====================================
   // DATE
@@ -394,7 +380,7 @@ export default async function PostDetail({
   const headerImage =
     post.image ||
     (videoId
-      ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
+      ? getYoutubeThumb(post.youtubeUrl)
       : null);
 
   return (
@@ -628,7 +614,7 @@ export default async function PostDetail({
         </header>
 
         {/* HERO IMAGE */}
-        {headerImage && (
+        {headerImage && !videoId && (
 
           <div
             style={{
@@ -669,53 +655,15 @@ export default async function PostDetail({
               />
             </div>
 
-            {videoId && !post.image && (
-              <div
-                style={{
-                  position: "absolute",
 
-                  top: "50%",
-                  left: "50%",
-
-                  transform:
-                    "translate(-50%, -50%)",
-
-                  background:
-                    "rgba(255,255,255,0.92)",
-
-                  borderRadius: "999px",
-
-                  padding: "18px",
-
-                  backdropFilter:
-                    "blur(10px)",
-
-                  boxShadow:
-                    "0 0 40px rgba(0,0,0,0.25)",
-                }}
-              >
-                <div
-                  style={{
-                    width: 0,
-                    height: 0,
-
-                    borderTop:
-                      "16px solid transparent",
-
-                    borderBottom:
-                      "16px solid transparent",
-
-                    borderLeft:
-                      "28px solid #1e2f65",
-
-                    marginLeft: "6px",
-                  }}
-                />
-              </div>
-            )}
           </div>
         )}
 
+        {videoId && !post.body?.some((block: any) => block._type === "youtube" && getYoutubeID(block.url) === videoId) && (
+          <div style={{ width: "100%", aspectRatio: "16 / 9", marginBottom: "45px" }}>
+            <iframe src={`https://www.youtube-nocookie.com/embed/${videoId}`} title={post.title} width="100%" height="100%" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen loading="lazy" style={{ border: 0, borderRadius: "20px" }} />
+          </div>
+        )}
         {/* ARTICLE CONTENT */}
         <div className="article-content">
           {post.body && (
@@ -726,6 +674,13 @@ export default async function PostDetail({
           )}
         </div>
 
+        {post.attachmentUrl && (
+          <p style={{ margin: "24px 0" }}>
+            <a href={post.attachmentUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#1e2f65", fontWeight: 700, textDecoration: "underline" }}>
+              {post.attachmentDescription || "Buka lampiran artikel"}
+            </a>
+          </p>
+        )}
         {/* CTA */}
         <div
           style={{

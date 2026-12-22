@@ -11,7 +11,7 @@ type NewsCardProps = {
 
 export default function NewsCard({
   title = "Judul Berita",
-  image = "https://via.placeholder.com/400/240?text=No+Image",
+  image = "/images/placeholder.jpg",
   date,
   slug = "#",
   category = "Berita",
