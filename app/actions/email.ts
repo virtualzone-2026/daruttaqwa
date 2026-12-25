@@ -75,7 +75,7 @@ export async function kirimPendaftaran(formData: FormData) {
 
     /* ===== handle response ===== */
     if (resError) {
-      console.error("RESEND ERROR:", resError);
+      console.error("Resend menolak pengiriman pendaftaran:", resError.name);
       return {
         success: false,
         message: "Pendaftaran belum dapat dikirim. Silakan coba lagi nanti.",
@@ -87,11 +87,19 @@ export async function kirimPendaftaran(formData: FormData) {
       message: "Pendaftaran berhasil dikirim ke email admin!",
     };
 
-  } catch (err: any) {
-    console.error("SERVER ERROR:", err);
+  } catch {
+    console.error("Kesalahan internal saat mengirim pendaftaran.");
     return {
       success: false,
       message: "Terjadi kesalahan internal server.",
     };
   }
+}
+
+// useActionState supplies the previous UI state first. Never return personal form values.
+export async function kirimPendaftaranForm(
+  _previousState: { success: boolean | null; message: string },
+  formData: FormData,
+): Promise<{ success: boolean | null; message: string }> {
+  return kirimPendaftaran(formData);
 }

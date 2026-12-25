@@ -1,18 +1,31 @@
 "use client";
 
-import { useState } from "react";
-import { kirimPendaftaran } from "@/app/actions/email";
+import { useActionState, useRef, useState } from "react";
+import { kirimPendaftaran, kirimPendaftaranForm } from "@/app/actions/email";
 
 export default function FormDaftar() {
+  // Render a native POST server action, even when the client handler has not hydrated.
+  const [fallback, formAction, fallbackPending] = useActionState(
+    kirimPendaftaranForm,
+    { success: null, message: "" },
+    "/pendaftaran",
+  );
   const [loading, setLoading] = useState(false);
+  const inFlight = useRef(false);
   const [status, setStatus] = useState<{
     type: "success" | "error" | null;
     msg: string;
-  }>({ type: null, msg: "" });
+  } | null>(null);
+  const visibleStatus = status ?? {
+    type: fallback.success === null ? null : fallback.success ? "success" : "error",
+    msg: fallback.message,
+  };
+  const pending = loading || fallbackPending;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (loading) return;
+    if (inFlight.current || fallbackPending) return;
+    inFlight.current = true;
     const form = e.currentTarget;
     setLoading(true);
     setStatus({ type: null, msg: "" });
@@ -34,14 +47,15 @@ export default function FormDaftar() {
         setStatus({ type: "error", msg: result.message || "Gagal mengirim" });
       }
 
-    } catch (error: any) {
-      console.error("SUBMIT ERROR:", error);
+    } catch {
+      console.error("Pendaftaran tidak dapat dikirim dari browser.");
 
       setStatus({
         type: "error",
         msg: "Terjadi kesalahan. Silakan coba lagi.",
       });
     } finally {
+      inFlight.current = false;
       setLoading(false);
     }
   }
@@ -52,7 +66,7 @@ export default function FormDaftar() {
         Formulir Pendaftaran
       </h2>
 
-      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
+      <form action={formAction} onSubmit={handleSubmit} aria-busy={pending} style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
         
         <div>
           <label htmlFor="namaSantri" style={labelStyle}>Nama Lengkap Santri</label>
@@ -71,7 +85,7 @@ export default function FormDaftar() {
 
         <div>
           <label htmlFor="whatsapp" style={labelStyle}>Nomor WhatsApp</label>
-          <input id="whatsapp" name="whatsapp" type="tel" required placeholder="Contoh: 08123456789" style={inputStyle} />
+          <input id="whatsapp" name="whatsapp" maxLength={25} type="tel" required placeholder="Contoh: 08123456789" style={inputStyle} />
         </div>
 
         <div>
@@ -81,32 +95,32 @@ export default function FormDaftar() {
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={pending}
           style={{
-            backgroundColor: loading ? "#ccc" : "#1e2f65",
+            backgroundColor: pending ? "#ccc" : "#1e2f65",
             color: "#fff",
             padding: "12px",
             borderRadius: "6px",
             border: "none",
             fontWeight: "bold",
-            cursor: loading ? "not-allowed" : "pointer",
+            cursor: pending ? "not-allowed" : "pointer",
           }}
         >
-          {loading ? "Sedang Mengirim..." : "Kirim Pendaftaran"}
+          {pending ? "Sedang Mengirim..." : "Kirim Pendaftaran"}
         </button>
 
-        {status.msg && (
-          <p role={status.type === "error" ? "alert" : "status"}
+        {visibleStatus.msg && (
+          <p role={visibleStatus.type === "error" ? "alert" : "status"}
             style={{
               textAlign: "center",
               padding: "10px",
               borderRadius: "6px",
               fontSize: "14px",
-              backgroundColor: status.type === "success" ? "#d4edda" : "#f8d7da",
-              color: status.type === "success" ? "#155724" : "#721c24",
+              backgroundColor: visibleStatus.type === "success" ? "#d4edda" : "#f8d7da",
+              color: visibleStatus.type === "success" ? "#155724" : "#721c24",
             }}
           >
-            {status.msg}
+            {visibleStatus.msg}
           </p>
         )}
       </form>
